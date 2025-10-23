@@ -1,27 +1,33 @@
-import { useState } from 'react';
+import { useState, FC, FormEvent, ChangeEvent } from 'react';
 import { FaRegCircle, FaCheckCircle, FaRegTrashAlt } from "react-icons/fa";
 
-const App = () => {
-  
-  const generateId = () => {
-    const time = Date.now().toString(36)
-    const randomPart = Math.random().toString(36).substring(2) 
-    return time + randomPart
-  };
 
-  const [todos, setTodos] = useState([
+interface Todo {
+  id: string;
+  text: string;
+  completed: boolean;
+}
+
+const generateId = (): string => {
+  const time = Date.now().toString(36)
+  const randomPart = Math.random().toString(36).substring(2) 
+  return time + randomPart
+};
+
+const App: FC = () => {
+  const [todos, setTodos] = useState<Todo[]>([
     { id: generateId(), text: 'Respond to urgent emails', completed: true },
     { id: generateId(), text: 'Buy groceries', completed: false },
     { id: generateId(), text: 'Go to the gym', completed: false },
   ]);
 
-  const [newTodo, setNewTodo] = useState('');
+  const [newTodo, setNewTodo] = useState<string>('');
 
-  const addTodo = (e) => {
+  const addTodo = (e: FormEvent): void => { 
     e.preventDefault();
     if (newTodo.trim() === '') return;
 
-    const newTodoItem = {
+    const newTodoItem: Todo = { 
       id: generateId(),
       text: newTodo.trim(),
       completed: false,
@@ -31,7 +37,7 @@ const App = () => {
     setNewTodo('');
   };
 
-  const toggleComplete = (id) => {
+  const toggleComplete = (id: string): void => {
     setTodos(
       todos.map((todo) =>
         todo.id === id ? { ...todo, completed: !todo.completed } : todo
@@ -39,12 +45,15 @@ const App = () => {
     );
   };
 
-  const deleteTodo = (id) => {
+  const deleteTodo = (id: string): void => {
     setTodos(todos.filter((todo) => todo.id !== id));
   };
+  
+  interface TodoItemProps {
+      todo: Todo;
+  }
 
-
-  const TodoItem = ({ todo }) => (
+  const TodoItem: FC<TodoItemProps> = ({ todo }) => (
     <div
       className="flex items-center justify-between p-4 border-b border-gray-200 transition duration-150 ease-in-out hover:bg-gray-50"
     >
@@ -84,12 +93,12 @@ const App = () => {
         <div className="p-6 bg-black text-white flex justify-between items-center rounded-t-lg">
           
           <div className="flex gap-2">
-             <div className="bg-gray-400 rounded-full w-3 h-3 shadow-xl"></div>
+              <div className="bg-gray-400 rounded-full w-3 h-3 shadow-xl"></div>
               <div className="bg-white rounded-full w-3 h-3 shadow-xl"></div>
                <div className="bg-gray-400 rounded-full w-3 h-3"></div>
           </div>
           <h1 className="text-3xl font-extrabold uppercase tracking-wide">
-             Todo List
+              Todo List
           </h1>
         </div>
 
@@ -100,7 +109,7 @@ const App = () => {
               className="flex-1 p-3 text-lg text-gray-900 border border-gray-400 rounded-lg focus:outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900 transition-colors placeholder:text-gray-500"
               placeholder="What needs to be done?"
               value={newTodo}
-              onChange={(e) => setNewTodo(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setNewTodo(e.target.value)}
               aria-label="New todo text"
             />
             <button
@@ -130,4 +139,3 @@ const App = () => {
 };
 
 export default App;
-
